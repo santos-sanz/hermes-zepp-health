@@ -1,0 +1,20 @@
+name: hermes-zepp-health
+version: 0.1.0
+description: Autonomous Zepp Health synchronization and wellness context for Hermes Agent
+author: santos-sanz
+license: MIT
+homepage: https://github.com/santos-sanz/hermes-zepp-health
+requires_env:
+  - name: ZEPP_EMAIL
+    description: Email address bound to the Zepp account
+    secret: false
+  - name: ZEPP_PASSWORD
+    description: Zepp account password
+    secret: true
+provides_tools:
+  - zepp_health_status
+  - zepp_health_sync
+  - zepp_health_schedule
+  - zepp_health_context
+  - zepp_health_query
+  - zepp_health_workouts

@@ -1,0 +1,16 @@
+[Unit]
+Description=Synchronize Zepp Health data for Hermes Agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+EnvironmentFile=-%h/.hermes/.env
+WorkingDirectory=%h/.hermes/plugins/hermes-zepp-health
+ExecStart=%h/.hermes/plugins/hermes-zepp-health/hermes-zepp-health sync --days 3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=%h/.local/share/hermes-zepp-health %h/.config/hermes-zepp-health
