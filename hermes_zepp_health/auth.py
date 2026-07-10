@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import base64
 import json
 import os
 import uuid
@@ -111,22 +110,29 @@ class ZeppAuthenticator:
             "password": password,
             "redirect_uri": "https://s3-us-west-2.amazonaws.com/hm-registration/successsignin.html",
             "region": "us-west-2",
-            "token": "[access,refresh]",
+            "token": ["access", "refresh"],
             "country_code": "US",
         }
-        encrypted = _encrypt(urlencode(form).encode())
+        encrypted = _encrypt(urlencode(form, doseq=True).encode())
         try:
             response = self.http.post(
                 TOKEN_URL,
                 headers=TOKEN_HEADERS,
-                data={"data": base64.b64encode(encrypted).decode()},
+                data=encrypted,
                 allow_redirects=False,
                 timeout=self.timeout,
             )
         except requests.RequestException as exc:
             raise AuthenticationError("Zepp token service is unreachable") from exc
         if response.status_code != 303:
-            raise AuthenticationError(f"Zepp rejected the credentials (HTTP {response.status_code})")
+            if response.status_code == 400:
+                raise AuthenticationError(
+                    "Zepp rejected the authentication request (HTTP 400); "
+                    "verify that the account uses a Zepp-native email and password"
+                )
+            if response.status_code in (401, 403):
+                raise AuthenticationError("Zepp rejected the email or password")
+            raise AuthenticationError(f"Zepp authentication failed (HTTP {response.status_code})")
         redirect = urlparse(response.headers.get("Location", ""))
         query = parse_qs("&".join(value for value in (redirect.query, redirect.fragment) if value))
         access = _first(query, "access")

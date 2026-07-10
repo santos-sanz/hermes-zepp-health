@@ -1,6 +1,6 @@
 # Hermes Zepp Health
 
-Autonomous Zepp Health synchronization for [Hermes Agent](https://github.com/NousResearch/hermes-agent). The plugin logs in with a Zepp email and password, keeps its session renewed, stores a private local SQLite dataset, and gives Hermes read-only wellness, recovery and training tools.
+Autonomous Zepp Health synchronization for [Hermes Agent](https://github.com/NousResearch/hermes-agent). The plugin logs in with a Zepp-native email and password, keeps its session renewed, stores a private local SQLite dataset, and gives Hermes read-only wellness, recovery and training tools.
 
 No Apple device, HealthKit bridge, manual ZIP export, or cloud database is required. Amazfit devices must continue syncing with the Zepp app so their data reaches the Zepp cloud.
 
@@ -9,7 +9,7 @@ No Apple device, HealthKit bridge, manual ZIP export, or cloud database is requi
 
 ## Install
 
-Bind an email and Zepp-owned password first. Accounts originally created with Google or another third party can use Zepp's email-binding and password-reset flow.
+Bind an email and Zepp-owned password first. Accounts originally created with Google or another third party must use Zepp's email-binding and password-reset flow before this connector can authenticate.
 
 ```bash
 hermes plugins install santos-sanz/hermes-zepp-health --enable
@@ -20,6 +20,8 @@ chmod 600 ~/.hermes/.env
 ```
 
 The Hermes installer prompts for `ZEPP_EMAIL` and `ZEPP_PASSWORD`. Keep both exclusively in `~/.hermes/.env`; never pass the password on the command line.
+
+`auth test` performs Zepp's encrypted credential exchange and stores the resulting session locally. An HTTP 400 indicates that Zepp could not process the authentication request or that the account does not have a Zepp-native password; HTTP 401/403 indicates that the email or password was rejected.
 
 Default storage:
 
