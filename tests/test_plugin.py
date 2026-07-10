@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import importlib.util
+import sys
 from pathlib import Path
 
 
@@ -19,9 +20,14 @@ class Context:
 
 def test_plugin_registers_six_tools_and_skill():
     root = Path(__file__).resolve().parents[1]
-    spec = importlib.util.spec_from_file_location("hermes_zepp_plugin", root / "__init__.py")
+    spec = importlib.util.spec_from_file_location(
+        "hermes_zepp_plugin",
+        root / "__init__.py",
+        submodule_search_locations=[str(root)],
+    )
     module = importlib.util.module_from_spec(spec)
     assert spec and spec.loader
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     context = Context()
     module.register(context)

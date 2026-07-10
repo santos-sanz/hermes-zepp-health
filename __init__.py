@@ -2,22 +2,40 @@
 
 from pathlib import Path
 
-from schemas import (
-    CONTEXT_SCHEMA,
-    QUERY_SCHEMA,
-    SCHEDULE_SCHEMA,
-    STATUS_SCHEMA,
-    SYNC_SCHEMA,
-    WORKOUTS_SCHEMA,
-)
-from hermes_zepp_health.handlers import (
-    context_handler,
-    query_handler,
-    schedule_handler,
-    status_handler,
-    sync_handler,
-    workouts_handler,
-)
+if __package__:
+    from .schemas import (
+        CONTEXT_SCHEMA,
+        QUERY_SCHEMA,
+        SCHEDULE_SCHEMA,
+        STATUS_SCHEMA,
+        SYNC_SCHEMA,
+        WORKOUTS_SCHEMA,
+    )
+    from .hermes_zepp_health.handlers import (
+        context_handler,
+        query_handler,
+        schedule_handler,
+        status_handler,
+        sync_handler,
+        workouts_handler,
+    )
+else:  # Direct execution/test collection outside the Hermes namespace.
+    from schemas import (
+        CONTEXT_SCHEMA,
+        QUERY_SCHEMA,
+        SCHEDULE_SCHEMA,
+        STATUS_SCHEMA,
+        SYNC_SCHEMA,
+        WORKOUTS_SCHEMA,
+    )
+    from hermes_zepp_health.handlers import (
+        context_handler,
+        query_handler,
+        schedule_handler,
+        status_handler,
+        sync_handler,
+        workouts_handler,
+    )
 
 
 def register(ctx):
