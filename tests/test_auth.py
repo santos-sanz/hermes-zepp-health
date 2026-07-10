@@ -1,9 +1,11 @@
 from __future__ import annotations
 
 import json
+from urllib.parse import parse_qs
 
 import pytest
 
+from hermes_zepp_health import auth
 from hermes_zepp_health.auth import AuthenticationError, SessionData, ZeppAuthenticator
 from hermes_zepp_health.client import ZeppClient
 from hermes_zepp_health.secrets import redact
@@ -28,25 +30,40 @@ class Response:
 class AuthHTTP:
     def __init__(self, token_status=303):
         self.token_status = token_status
+        self.token_request = None
 
     def post(self, url, **kwargs):
         if "registrations/tokens" in url:
+            self.token_request = kwargs
             return Response(self.token_status, headers={"Location": "https://example.test/?access=access&refresh=refresh"})
         return Response(200, {"token_info": {"app_token": "app", "login_token": "login", "user_id": "42"}})
 
 
-def test_authentication_and_secure_session(paths):
-    session = ZeppAuthenticator(paths, AuthHTTP()).authenticate()
+def test_authentication_and_secure_session(paths, monkeypatch):
+    monkeypatch.setattr(auth, "_encrypt", lambda value: value)
+    http = AuthHTTP()
+    session = ZeppAuthenticator(paths, http).authenticate()
     assert session.user_id == "42"
     assert paths.session.stat().st_mode & 0o777 == 0o600
     payload = json.loads(paths.session.read_text())
     assert payload["app_token"] == "app"
+    request = http.token_request
+    assert request is not None
+    assert isinstance(request["data"], bytes)
+    form = parse_qs(request["data"].decode())
+    assert form["token"] == ["access", "refresh"]
+    assert "data" not in form
 
 
-def test_invalid_credentials_are_generic(paths):
-    with pytest.raises(AuthenticationError, match="rejected") as error:
+def test_invalid_credentials_are_actionable_and_generic(paths):
+    with pytest.raises(AuthenticationError, match="email or password") as error:
         ZeppAuthenticator(paths, AuthHTTP(401)).authenticate()
     assert "synthetic-password" not in str(error.value)
+
+
+def test_bad_authentication_request_is_actionable(paths):
+    with pytest.raises(AuthenticationError, match="Zepp-native"):
+        ZeppAuthenticator(paths, AuthHTTP(400)).authenticate()
 
 
 def test_redaction_removes_sensitive_values():
