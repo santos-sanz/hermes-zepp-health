@@ -1,0 +1,12 @@
+[Unit]
+Description=Daily Zepp Health synchronization for Hermes Agent
+
+[Timer]
+OnCalendar=*-*-* 12:00:00 Europe/Madrid
+Persistent=true
+AccuracySec=1min
+RandomizedDelaySec=0
+Unit=hermes-zepp-health-sync.service
+
+[Install]
+WantedBy=timers.target

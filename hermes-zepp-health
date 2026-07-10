@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -n "${HERMES_PYTHON:-}" ]; then
+  PYTHON=$HERMES_PYTHON
+elif [ -x "$HOME/Hermes/hermes-agent/venv/bin/python" ]; then
+  PYTHON="$HOME/Hermes/hermes-agent/venv/bin/python"
+else
+  PYTHON=python3
+fi
+
+cd "$ROOT"
+exec "$PYTHON" -m hermes_zepp_health "$@"
